@@ -19,9 +19,10 @@ Download the **v1.8 installer ZIP** from the [GitHub Releases page](https://gith
 ## Features
 
 - **Text formatting:** bold, italic, strikethrough, and underline in both Notepad and the floating Quick Note. The toolbar highlights the active style.
+- **Paste without imported styling:** regular paste preserves text emphasis while standardizing font and color; use **⌘⇧V** to paste plain text.
 
 - **Notepad:** a spacious writing area with a simple "Start writing" placeholder. It can stay above other apps and appear in full-screen Spaces.
-- **Floating Quick Note:** a compact window with a dedicated draggable header that can appear above other apps, including in full-screen Spaces. Toggle it from the Notepad toolbar button or with ⌥Q.
+- **Floating Quick Note:** a compact window with a draggable header that can appear above other apps, including in full-screen Spaces. Drag anywhere across the header to move it. Toggle it from the Notepad toolbar button or with ⌥Q.
 - **Writing-first interface:** quiet monochrome formatting controls, readable system type, and a dark canvas keep the focus on the note.
 - **Quick Note:** press **Option–Q** to open a focused floating note over other apps, including full-screen Spaces.
 - **Notepad:** press **Shift–Option–Q** or choose Notepad from the menu bar.
@@ -29,7 +30,7 @@ Download the **v1.8 installer ZIP** from the [GitHub Releases page](https://gith
 - **Independent notes:** the main Notepad and Quick Note save different text.
 - **Autosave:** notes and rich formatting persist locally after quitting and reopening.
 - **Offline-first:** notes are stored on this Mac and are not uploaded to GitHub or a server.
-- **Floating note appearance:** quicknote uses the same solid dark surface as Notepad, with a subtle purple tint.
+- **Floating note appearance:** quicknote uses solid black and charcoal surfaces with restrained purple accents.
 
 ## Notes
 
