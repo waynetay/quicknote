@@ -20,8 +20,9 @@ Download the **v1.8 installer ZIP** from the [GitHub Releases page](https://gith
 
 - **Text formatting:** bold, italic, strikethrough, and underline in both Notepad and the floating Quick Note. The toolbar highlights the active style.
 
-- **Notepad:** a spacious writing area with a simple "Start writing" placeholder.
+- **Notepad:** a spacious writing area with a simple "Start writing" placeholder. It can stay above other apps and appear in full-screen Spaces.
 - **Floating Quick Note:** a compact window with a dedicated draggable header that can appear above other apps, including in full-screen Spaces. Toggle it from the Notepad toolbar button or with ⌥Q.
+- **Writing-first interface:** quiet monochrome formatting controls, readable system type, and a dark canvas keep the focus on the note.
 - **Quick Note:** press **Option–Q** to open a focused floating note over other apps, including full-screen Spaces.
 - **Notepad:** press **Shift–Option–Q** or choose Notepad from the menu bar.
 - **Menu bar app:** quicknote stays available in the menu bar without keeping the Notepad window open. Use **Open at Login** to start it automatically.
