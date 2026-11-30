@@ -14,16 +14,27 @@ final class RichTextEditorState: ObservableObject {
     func refreshActiveStyles() {
         guard let textView else { return }
         let range = textView.selectedRange()
-        var attributes = textView.typingAttributes
-        if range.length > 0, range.location < textView.string.utf16.count {
-            attributes = textView.attributedString().attributes(at: range.location, effectiveRange: nil)
-        }
-        let font = (attributes[.font] as? NSFont) ?? textView.font ?? .systemFont(ofSize: 15)
-        let traits = NSFontManager.shared.traits(of: font)
-        isBoldActive = traits.contains(.boldFontMask)
-        isItalicActive = traits.contains(.italicFontMask)
+        isBoldActive = selectionHasFontTrait(.boldFontMask, range: range, in: textView)
+        isItalicActive = selectionHasFontTrait(.italicFontMask, range: range, in: textView)
         isStrikethroughActive = selectionHasStyle(.strikethroughStyle, range: range, in: textView)
         isUnderlineActive = selectionHasStyle(.underlineStyle, range: range, in: textView)
+    }
+
+    private func selectionHasFontTrait(_ trait: NSFontTraitMask, range: NSRange, in textView: NSTextView) -> Bool {
+        guard range.length > 0, let storage = textView.textStorage else {
+            let font = (textView.typingAttributes[.font] as? NSFont) ?? textView.font ?? QuicknoteTypography.font(size: 15)
+            return NSFontManager.shared.traits(of: font).contains(trait)
+        }
+        guard NSMaxRange(range) <= storage.length else { return false }
+        var allStyled = true
+        storage.enumerateAttribute(.font, in: range) { value, _, stop in
+            let font = (value as? NSFont) ?? QuicknoteTypography.font(size: 15)
+            if !NSFontManager.shared.traits(of: font).contains(trait) {
+                allStyled = false
+                stop.pointee = true
+            }
+        }
+        return allStyled
     }
 
     private func styleValue(_ key: NSAttributedString.Key, in attributes: [NSAttributedString.Key: Any]) -> Int {
@@ -65,9 +76,8 @@ final class RichTextEditorState: ObservableObject {
         guard let textView else { return }
         let range = textView.selectedRange()
         let attributes = textView.typingAttributes
-        let baseFont = (attributes[.font] as? NSFont) ?? textView.font ?? .systemFont(ofSize: 15)
-        let referenceFont = font(at: range.location, in: textView) ?? baseFont
-        let shouldEnable = !NSFontManager.shared.traits(of: referenceFont).contains(trait)
+        let baseFont = (attributes[.font] as? NSFont) ?? textView.font ?? QuicknoteTypography.font(size: 15)
+        let shouldEnable = !selectionHasFontTrait(trait, range: range, in: textView)
 
         if range.length == 0 {
             var updated = attributes
@@ -177,12 +187,12 @@ struct RichTextFormattingToolbar: View {
         Button(action: action) {
             Text(title)
                 .font(italic ? .system(size: 13, weight: weight, design: .default).italic() : .system(size: 13, weight: weight, design: .default))
-                .foregroundStyle(isActive ? Color.black.opacity(0.9) : Color.white.opacity(0.66))
+                .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
                 .frame(width: 30, height: 27)
-                .background(isActive ? Color.white.opacity(0.94) : Color.clear, in: RoundedRectangle(cornerRadius: 7))
+                .background(isActive ? Color(white: 0.22) : Color.clear, in: RoundedRectangle(cornerRadius: 7))
                 .overlay {
                     RoundedRectangle(cornerRadius: 7)
-                        .stroke(isActive ? Color.gray.opacity(0.68) : Color.gray.opacity(0.28), lineWidth: 1)
+                        .stroke(isActive ? Color.gray.opacity(0.48) : Color.gray.opacity(0.28), lineWidth: 1)
                 }
         }
         .buttonStyle(.plain)
@@ -190,6 +200,14 @@ struct RichTextFormattingToolbar: View {
         .accessibilityLabel(name)
         .accessibilityValue(isActive ? "On" : "Off")
     }
+}
+
+private enum QuicknoteTypography {
+    static func font(size: CGFloat) -> NSFont {
+        NSFont(name: "GT America", size: size) ?? NSFont.systemFont(ofSize: size)
+    }
+
+    static let textColor = NSColor(calibratedWhite: 0.87, alpha: 1)
 }
 
 private final class QuicknoteTextView: NSTextView {
@@ -203,7 +221,7 @@ private final class QuicknoteTextView: NSTextView {
     override func paste(_ sender: Any?) {
         let pasteboard = NSPasteboard.general
         if let pasted = attributedText(from: pasteboard) {
-            insertText(normalizePastedText(pasted), replacementRange: selectedRange())
+            insertText(normalizeText(pasted), replacementRange: selectedRange())
         } else if let text = pasteboard.string(forType: .string) {
             insertText(text, replacementRange: selectedRange())
         }
@@ -245,13 +263,13 @@ private final class QuicknoteTextView: NSTextView {
         return nil
     }
 
-    private func normalizePastedText(_ source: NSAttributedString) -> NSAttributedString {
+    func normalizeText(_ source: NSAttributedString) -> NSAttributedString {
         let normalized = NSMutableAttributedString(string: source.string)
         let range = NSRange(location: 0, length: source.length)
         source.enumerateAttributes(in: range) { attributes, range, _ in
             let sourceFont = attributes[.font] as? NSFont
             let traits = sourceFont.map { NSFontManager.shared.traits(of: $0) } ?? []
-            var font = NSFont.systemFont(ofSize: 16)
+            var font = QuicknoteTypography.font(size: 16)
             if traits.contains(.boldFontMask) {
                 font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask)
             }
@@ -261,7 +279,7 @@ private final class QuicknoteTextView: NSTextView {
 
             var normalizedAttributes: [NSAttributedString.Key: Any] = [
                 .font: font,
-                .foregroundColor: NSColor.white.withAlphaComponent(0.94)
+                .foregroundColor: QuicknoteTypography.textColor
             ]
             if let underline = attributes[.underlineStyle] {
                 normalizedAttributes[.underlineStyle] = underline
@@ -303,8 +321,8 @@ struct RichTextEditor: NSViewRepresentable {
         textView.importsGraphics = false
         textView.usesFontPanel = false
         textView.drawsBackground = false
-        textView.font = .systemFont(ofSize: 15)
-        textView.textColor = NSColor.white.withAlphaComponent(0.94)
+        textView.font = QuicknoteTypography.font(size: 15)
+        textView.textColor = QuicknoteTypography.textColor
         textView.insertionPointColor = NSColor(red: 0.482, green: 0.286, blue: 1, alpha: 1)
         textView.textContainerInset = NSSize(width: 0, height: 0)
         textView.minSize = NSSize(width: 0, height: 0)
@@ -314,8 +332,8 @@ struct RichTextEditor: NSViewRepresentable {
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
         textView.typingAttributes = [
-            .font: NSFont.systemFont(ofSize: 16),
-            .foregroundColor: NSColor.white.withAlphaComponent(0.94)
+            .font: QuicknoteTypography.font(size: 16),
+            .foregroundColor: QuicknoteTypography.textColor
         ]
 
         restoreContent(into: textView)
@@ -343,12 +361,16 @@ struct RichTextEditor: NSViewRepresentable {
             documentAttributes: nil
            ),
            restored.string == text {
-            textView.textStorage?.setAttributedString(restored)
+            if let quicknoteTextView = textView as? QuicknoteTextView {
+                textView.textStorage?.setAttributedString(quicknoteTextView.normalizeText(restored))
+            } else {
+                textView.textStorage?.setAttributedString(restored)
+            }
         } else {
             textView.string = text
             textView.typingAttributes = [
-                .font: NSFont.systemFont(ofSize: 16),
-                .foregroundColor: NSColor.white.withAlphaComponent(0.94)
+                .font: QuicknoteTypography.font(size: 16),
+                .foregroundColor: QuicknoteTypography.textColor
             ]
         }
     }
