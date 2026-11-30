@@ -180,6 +180,10 @@ struct RichTextFormattingToolbar: View {
                 .foregroundStyle(isActive ? Color.black.opacity(0.9) : Color.white.opacity(0.66))
                 .frame(width: 30, height: 27)
                 .background(isActive ? Color.white.opacity(0.94) : Color.clear, in: RoundedRectangle(cornerRadius: 7))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 7)
+                        .stroke(isActive ? Color.gray.opacity(0.68) : Color.gray.opacity(0.28), lineWidth: 1)
+                }
         }
         .buttonStyle(.plain)
         .help(name)
@@ -194,6 +198,80 @@ private final class QuicknoteTextView: NSTextView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         super.mouseDown(with: event)
+    }
+
+    override func paste(_ sender: Any?) {
+        let pasteboard = NSPasteboard.general
+        if let pasted = attributedText(from: pasteboard) {
+            insertText(normalizePastedText(pasted), replacementRange: selectedRange())
+        } else if let text = pasteboard.string(forType: .string) {
+            insertText(text, replacementRange: selectedRange())
+        }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if event.charactersIgnoringModifiers?.lowercased() == "v",
+           modifiers.contains([.command, .shift]),
+           !modifiers.contains(.option) {
+            pastePlainText()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    private func pastePlainText() {
+        guard let text = NSPasteboard.general.string(forType: .string) else { return }
+        insertText(text, replacementRange: selectedRange())
+    }
+
+    private func attributedText(from pasteboard: NSPasteboard) -> NSAttributedString? {
+        if let data = pasteboard.data(forType: .rtf),
+           let text = try? NSAttributedString(
+                data: data,
+                options: [.documentType: NSAttributedString.DocumentType.rtf],
+                documentAttributes: nil
+           ) {
+            return text
+        }
+        if let data = pasteboard.data(forType: .html),
+           let text = try? NSAttributedString(
+                data: data,
+                options: [.documentType: NSAttributedString.DocumentType.html],
+                documentAttributes: nil
+           ) {
+            return text
+        }
+        return nil
+    }
+
+    private func normalizePastedText(_ source: NSAttributedString) -> NSAttributedString {
+        let normalized = NSMutableAttributedString(string: source.string)
+        let range = NSRange(location: 0, length: source.length)
+        source.enumerateAttributes(in: range) { attributes, range, _ in
+            let sourceFont = attributes[.font] as? NSFont
+            let traits = sourceFont.map { NSFontManager.shared.traits(of: $0) } ?? []
+            var font = NSFont.systemFont(ofSize: 16)
+            if traits.contains(.boldFontMask) {
+                font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask)
+            }
+            if traits.contains(.italicFontMask) {
+                font = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask)
+            }
+
+            var normalizedAttributes: [NSAttributedString.Key: Any] = [
+                .font: font,
+                .foregroundColor: NSColor.white.withAlphaComponent(0.94)
+            ]
+            if let underline = attributes[.underlineStyle] {
+                normalizedAttributes[.underlineStyle] = underline
+            }
+            if let strikethrough = attributes[.strikethroughStyle] {
+                normalizedAttributes[.strikethroughStyle] = strikethrough
+            }
+            normalized.addAttributes(normalizedAttributes, range: range)
+        }
+        return normalized
     }
 }
 
