@@ -161,11 +161,7 @@ struct RichTextFormattingToolbar: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.white.opacity(0.035))
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1)
-        }
+        .padding(.vertical, 7)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Text formatting")
     }
@@ -180,14 +176,10 @@ struct RichTextFormattingToolbar: View {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .font(italic ? .system(size: 13, weight: weight, design: .rounded).italic() : .system(size: 13, weight: weight, design: .rounded))
-                .foregroundStyle(isActive ? Color.black.opacity(0.88) : Color.white.opacity(0.72))
+                .font(italic ? .system(size: 13, weight: weight, design: .default).italic() : .system(size: 13, weight: weight, design: .default))
+                .foregroundStyle(isActive ? Color.black.opacity(0.9) : Color.white.opacity(0.66))
                 .frame(width: 30, height: 27)
-                .background(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(isActive ? Color.white.opacity(0.95) : Color.white.opacity(0.12), lineWidth: 1)
-                }
+                .background(isActive ? Color.white.opacity(0.94) : Color.clear, in: RoundedRectangle(cornerRadius: 7))
         }
         .buttonStyle(.plain)
         .help(name)
@@ -244,7 +236,7 @@ struct RichTextEditor: NSViewRepresentable {
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
         textView.typingAttributes = [
-            .font: NSFont.systemFont(ofSize: 15),
+            .font: NSFont.systemFont(ofSize: 16),
             .foregroundColor: NSColor.white.withAlphaComponent(0.94)
         ]
 
@@ -277,7 +269,7 @@ struct RichTextEditor: NSViewRepresentable {
         } else {
             textView.string = text
             textView.typingAttributes = [
-                .font: NSFont.systemFont(ofSize: 15),
+                .font: NSFont.systemFont(ofSize: 16),
                 .foregroundColor: NSColor.white.withAlphaComponent(0.94)
             ]
         }
