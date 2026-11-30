@@ -190,7 +190,7 @@ struct MainWindowView: View {
 
             HStack {
                 Text("notepad")
-                    .font(.system(size: 27, weight: .semibold, design: .rounded))
+                    .font(.system(size: 28, weight: .semibold, design: .default))
                     .tracking(-0.6)
                 Spacer()
             }
@@ -330,6 +330,9 @@ private final class NotepadWindowController: NSObject, NSWindowDelegate {
         window.title = "quicknote"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
+        window.level = .floating
+        window.hidesOnDeactivate = false
+        window.collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary]
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.contentView = NSHostingView(
