@@ -22,7 +22,7 @@ Download the **v1.8 installer ZIP** from the [GitHub Releases page](https://gith
 - **Paste without imported styling:** regular paste preserves text emphasis while standardizing font and color; use **⌘⇧V** to paste plain text.
 
 - **Notepad:** a spacious writing area with a simple "Start writing" placeholder. It can stay above other apps and appear in full-screen Spaces.
-- **Floating Quick Note:** a compact window with a draggable header that can appear above other apps, including in full-screen Spaces. Drag the open center of its header to move it. Toggle it from the Notepad toolbar button or with ⌥Q.
+- **Floating Quick Note:** a compact window with a draggable header that can appear above other apps, including in full-screen Spaces. Drag its center header area to move it. Toggle it from the Notepad toolbar button or with ⌥Q.
 - **Writing-first interface:** a charcoal canvas, softer gray text, and bundled Inter typography keep the focus on the note.
 - **Quick Note:** press **Option–Q** to open a focused floating note over other apps, including full-screen Spaces.
 - **Notepad:** press **Shift–Option–Q** or choose Notepad from the menu bar.
