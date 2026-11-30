@@ -160,8 +160,8 @@ private struct QuicknoteMenuView: View {
 
 private enum AppStyle {
     static let accent = Color(red: 0.482, green: 0.286, blue: 1.0)
-    static let background = Color(red: 0.075, green: 0.075, blue: 0.09)
-    static let panel = Color(red: 0.105, green: 0.105, blue: 0.125)
+    static let background = Color(red: 0.035, green: 0.035, blue: 0.04)
+    static let panel = Color(red: 0.075, green: 0.075, blue: 0.08)
     static let muted = Color.white.opacity(0.48)
 }
 
@@ -244,6 +244,8 @@ private struct WindowDragHandle: NSViewRepresentable {
 }
 
 private final class WindowDragView: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+
     override func mouseDown(with event: NSEvent) {
         window?.performDrag(with: event)
     }
@@ -251,6 +253,7 @@ private final class WindowDragView: NSView {
 
 private struct NoteWindowHeader: View {
     var onClose: (() -> Void)? = nil
+    var allowsBackgroundDrag = false
 
     var body: some View {
         HStack(spacing: 9) {
@@ -258,9 +261,7 @@ private struct NoteWindowHeader: View {
                 .foregroundStyle(AppStyle.accent)
             Text("quicknote")
                 .font(.system(size: 13, weight: .semibold))
-            WindowDragHandle()
-                .frame(maxWidth: .infinity)
-                .frame(height: 16)
+            Spacer(minLength: 12)
             Text("AUTOSAVED")
                 .font(.system(size: 9, weight: .semibold))
                 .tracking(0.7)
@@ -279,6 +280,12 @@ private struct NoteWindowHeader: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+        .background {
+            if allowsBackgroundDrag {
+                WindowDragHandle()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Color.white.opacity(0.08))
@@ -390,6 +397,7 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
         panel.title = "quicknote"
         panel.level = .floating
         panel.isFloatingPanel = true
+        panel.isMovable = true
         panel.becomesKeyOnlyIfNeeded = false
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
@@ -428,9 +436,10 @@ private struct QuickNoteWindowView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            NoteWindowHeader {
-                QuickNotePanelController.shared.hide()
-            }
+            NoteWindowHeader(
+                onClose: { QuickNotePanelController.shared.hide() },
+                allowsBackgroundDrag: true
+            )
 
             RichTextFormattingToolbar(state: editorState)
 
@@ -471,7 +480,7 @@ private struct QuickNoteGlassBackground<S: Shape>: View {
     var body: some View {
         ZStack {
             shape.fill(AppStyle.background)
-            shape.fill(AppStyle.accent.opacity(0.035))
+            shape.fill(Color.white.opacity(0.018))
         }
     }
 }
