@@ -1,4 +1,4 @@
-name: Release quicknote v1.8
+name: Refresh quicknote v1.8 installer
 
 on:
   push:
@@ -23,15 +23,7 @@ jobs:
           cd dist
           zip -q -j quicknote-installer.zip quicknote-macOS.dmg
 
-      - name: Write release notes
-        run: |
-          printf '%s\n' \
-            '- Added bold, italic, underline, and strikethrough formatting to both notes' \
-            '- Preserved rich text formatting while keeping both notes separate and locally autosaved' > release-notes.md
-
-      - name: Replace the v1.8 installer and keep the same notes
+      - name: Replace v1.8 installer
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload 1.8 dist/quicknote-installer.zip --clobber
-          gh release edit 1.8 --title "v1.8" --notes-file release-notes.md
+        run: gh release upload 1.8 dist/quicknote-installer.zip --clobber
