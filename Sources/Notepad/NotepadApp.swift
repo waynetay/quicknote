@@ -235,25 +235,10 @@ struct MainWindowView: View {
     }
 }
 
-private struct WindowDragHandle: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        WindowDragView()
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {}
-}
-
-private final class WindowDragView: NSView {
-    override var mouseDownCanMoveWindow: Bool { true }
-
-    override func mouseDown(with event: NSEvent) {
-        window?.performDrag(with: event)
-    }
-}
-
 private struct NoteWindowHeader: View {
     var onClose: (() -> Void)? = nil
     var allowsBackgroundDrag = false
+    @State private var dragStartOrigin: CGPoint?
 
     var body: some View {
         HStack(spacing: 9) {
@@ -280,12 +265,23 @@ private struct NoteWindowHeader: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background {
-            if allowsBackgroundDrag {
-                WindowDragHandle()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
+        .contentShape(Rectangle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 4)
+                .onChanged { value in
+                    guard allowsBackgroundDrag,
+                          let panel = NSApp.windows.first(where: { $0 is QuickNotePanel && $0.isVisible }) else { return }
+                    if dragStartOrigin == nil {
+                        dragStartOrigin = panel.frame.origin
+                    }
+                    guard let start = dragStartOrigin else { return }
+                    panel.setFrameOrigin(NSPoint(
+                        x: start.x + value.translation.width,
+                        y: start.y - value.translation.height
+                    ))
+                }
+                .onEnded { _ in dragStartOrigin = nil }
+        )
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Color.white.opacity(0.08))
