@@ -170,8 +170,8 @@ struct RichTextFormattingToolbar: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Text formatting")
     }
@@ -186,12 +186,13 @@ struct RichTextFormattingToolbar: View {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .font(italic ? .system(size: 13, weight: weight, design: .default).italic() : .system(size: 13, weight: weight, design: .default))
+                .font(italic ? Font.custom("Inter", size: 14).weight(weight).italic() : Font.custom("Inter", size: 14).weight(weight))
                 .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
-                .frame(width: 30, height: 27)
-                .background(isActive ? Color(white: 0.22) : Color.clear, in: RoundedRectangle(cornerRadius: 7))
+                .frame(width: 40, height: 36)
+                .contentShape(RoundedRectangle(cornerRadius: 8))
+                 .background(isActive ? Color(white: 0.22) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 7)
+                    RoundedRectangle(cornerRadius: 8)
                         .stroke(isActive ? Color.gray.opacity(0.48) : Color.gray.opacity(0.28), lineWidth: 1)
                 }
         }
@@ -204,7 +205,7 @@ struct RichTextFormattingToolbar: View {
 
 private enum QuicknoteTypography {
     static func font(size: CGFloat) -> NSFont {
-        NSFont(name: "GT America", size: size) ?? NSFont.systemFont(ofSize: size)
+        NSFont(name: "Inter", size: size) ?? NSFont.systemFont(ofSize: size)
     }
 
     static let textColor = NSColor(calibratedWhite: 0.87, alpha: 1)
