@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import CoreText
 import ServiceManagement
 import SwiftUI
 
@@ -17,6 +18,10 @@ struct QuicknoteApp: App {
 
 private final class QuicknoteAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let fontURL = Bundle.main.url(forResource: "Inter", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil)
+        }
+
         QuickNoteHotKey.shared.register(
             quickNoteAction: { QuickNotePanelController.shared.toggle() },
             notepadAction: { NotepadWindowController.shared.toggle() }
@@ -220,25 +225,28 @@ struct MainWindowView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppStyle.background)
         .tint(AppStyle.accent)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    QuickNotePanelController.shared.toggle()
-                } label: {
-                    Label("quicknote", systemImage: "macwindow")
-                        .padding(.horizontal, 3)
-                }
-                .help("Open quicknote")
-                .adaptiveGlass(in: Capsule())
-            }
-        }
+    }
+}
+
+private struct WindowDragHandle: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        QuickNotePanelDragView()
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+private final class QuickNotePanelDragView: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
     }
 }
 
 private struct NoteWindowHeader: View {
     var onClose: (() -> Void)? = nil
     var allowsBackgroundDrag = false
-    @State private var dragStartOrigin: CGPoint?
 
     var body: some View {
         HStack(spacing: 9) {
@@ -246,7 +254,13 @@ private struct NoteWindowHeader: View {
                 .foregroundStyle(AppStyle.accent)
             Text("quicknote")
                 .font(.system(size: 13, weight: .semibold))
-            Spacer(minLength: 12)
+            if allowsBackgroundDrag {
+                WindowDragHandle()
+                    .frame(minWidth: 28, maxWidth: .infinity, minHeight: 38, maxHeight: 38)
+                    .accessibilityHidden(true)
+            } else {
+                Spacer(minLength: 12)
+            }
             Text("AUTOSAVED")
                 .font(.system(size: 9, weight: .semibold))
                 .tracking(0.7)
@@ -256,7 +270,7 @@ private struct NoteWindowHeader: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.72))
-                        .frame(width: 22, height: 22)
+                        .frame(width: 28, height: 28)
                         .background(Color.white.opacity(0.08), in: Circle())
                 }
                 .buttonStyle(.plain)
@@ -264,24 +278,7 @@ private struct NoteWindowHeader: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 4)
-                .onChanged { value in
-                    guard allowsBackgroundDrag,
-                          let panel = NSApp.windows.first(where: { $0 is QuickNotePanel && $0.isVisible }) else { return }
-                    if dragStartOrigin == nil {
-                        dragStartOrigin = panel.frame.origin
-                    }
-                    guard let start = dragStartOrigin else { return }
-                    panel.setFrameOrigin(NSPoint(
-                        x: start.x + value.translation.width,
-                        y: start.y - value.translation.height
-                    ))
-                }
-                .onEnded { _ in dragStartOrigin = nil }
-        )
+        .padding(.vertical, 10)
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Color.white.opacity(0.08))
