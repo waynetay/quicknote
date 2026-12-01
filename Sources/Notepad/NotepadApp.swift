@@ -18,8 +18,10 @@ struct QuicknoteApp: App {
 
 private final class QuicknoteAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let fontURL = Bundle.main.url(forResource: "Inter", withExtension: "ttf") {
-            CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil)
+        for fontName in ["Inter", "Inter-Italic"] {
+            if let fontURL = Bundle.main.url(forResource: fontName, withExtension: "ttf") {
+                CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil)
+            }
         }
 
         QuickNoteHotKey.shared.register(
@@ -355,6 +357,22 @@ private final class NotepadWindowController: NSObject, NSWindowDelegate {
 
 private final class QuickNotePanel: NSPanel {
     override var canBecomeKey: Bool { true }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown,
+           let contentView {
+            let point = contentView.convert(event.locationInWindow, from: nil)
+            var hitView = contentView.hitTest(point)
+            while let currentView = hitView {
+                if currentView is QuickNotePanelDragView {
+                    performDrag(with: event)
+                    return
+                }
+                hitView = currentView.superview
+            }
+        }
+        super.sendEvent(event)
+    }
 }
 
 private final class QuickNotePanelController: NSObject, NSWindowDelegate {
