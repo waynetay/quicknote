@@ -185,16 +185,19 @@ struct RichTextFormattingToolbar: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(italic ? Font.custom("Inter", size: 14).weight(weight).italic() : Font.custom("Inter", size: 14).weight(weight))
-                .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
-                .frame(width: 40, height: 36)
-                .contentShape(RoundedRectangle(cornerRadius: 8))
-                 .background(isActive ? Color(white: 0.22) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(isActive ? Color.gray.opacity(0.48) : Color.gray.opacity(0.28), lineWidth: 1)
-                }
+            ZStack {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(isActive ? Color(white: 0.22) : Color.clear)
+                    .frame(width: 29, height: 23)
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(isActive ? Color.gray.opacity(0.48) : Color.gray.opacity(0.24), lineWidth: 0.8)
+                    .frame(width: 29, height: 23)
+                Text(title)
+                    .font(italic ? Font.custom("Inter", size: 12).weight(weight).italic() : Font.custom("Inter", size: 12).weight(weight))
+                    .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
+            }
+            .frame(width: 40, height: 34)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(name)
