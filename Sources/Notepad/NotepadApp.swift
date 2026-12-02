@@ -230,25 +230,8 @@ struct MainWindowView: View {
     }
 }
 
-private struct WindowDragHandle: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        QuickNotePanelDragView()
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {}
-}
-
-private final class QuickNotePanelDragView: NSView {
-    override var mouseDownCanMoveWindow: Bool { true }
-
-    override func mouseDown(with event: NSEvent) {
-        window?.performDrag(with: event)
-    }
-}
-
 private struct NoteWindowHeader: View {
     var onClose: (() -> Void)? = nil
-    var allowsBackgroundDrag = false
 
     var body: some View {
         HStack(spacing: 9) {
@@ -256,13 +239,7 @@ private struct NoteWindowHeader: View {
                 .foregroundStyle(AppStyle.accent)
             Text("quicknote")
                 .font(.system(size: 13, weight: .semibold))
-            if allowsBackgroundDrag {
-                WindowDragHandle()
-                    .frame(minWidth: 28, maxWidth: .infinity, minHeight: 38, maxHeight: 38)
-                    .accessibilityHidden(true)
-            } else {
-                Spacer(minLength: 12)
-            }
+            Spacer(minLength: 12)
             Text("AUTOSAVED")
                 .font(.system(size: 9, weight: .semibold))
                 .tracking(0.7)
@@ -356,22 +333,52 @@ private final class NotepadWindowController: NSObject, NSWindowDelegate {
 }
 
 private final class QuickNotePanel: NSPanel {
+    private var dragStartPoint: NSPoint?
+    private var dragStartOrigin: NSPoint?
+
     override var canBecomeKey: Bool { true }
 
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .leftMouseDown,
-           let contentView {
-            let point = contentView.convert(event.locationInWindow, from: nil)
-            var hitView = contentView.hitTest(point)
-            while let currentView = hitView {
-                if currentView is QuickNotePanelDragView {
-                    performDrag(with: event)
-                    return
+        switch event.type {
+        case .leftMouseDown:
+            if let contentView {
+                let point = contentView.convert(event.locationInWindow, from: nil)
+                let bounds = contentView.bounds
+                let headerHeight: CGFloat = 46
+                let dragRegion = CGRect(
+                    x: 0,
+                    y: max(0, bounds.maxY - headerHeight),
+                    width: max(0, bounds.width - 48),
+                    height: min(headerHeight, bounds.height)
+                )
+                if dragRegion.contains(point) {
+                    dragStartPoint = NSEvent.mouseLocation
+                    dragStartOrigin = frame.origin
                 }
-                hitView = currentView.superview
             }
+            super.sendEvent(event)
+
+        case .leftMouseDragged:
+            if let dragStartPoint, let dragStartOrigin {
+                let currentPoint = NSEvent.mouseLocation
+                setFrameOrigin(NSPoint(
+                    x: dragStartOrigin.x + currentPoint.x - dragStartPoint.x,
+                    y: dragStartOrigin.y + currentPoint.y - dragStartPoint.y
+                ))
+                return
+            }
+            super.sendEvent(event)
+
+        case .leftMouseUp:
+            let wasDragging = dragStartPoint != nil
+            dragStartPoint = nil
+            dragStartOrigin = nil
+            if wasDragging { return }
+            super.sendEvent(event)
+
+        default:
+            super.sendEvent(event)
         }
-        super.sendEvent(event)
     }
 }
 
@@ -416,7 +423,7 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
-        panel.isMovableByWindowBackground = true
+        panel.isMovableByWindowBackground = false
         panel.delegate = self
         panel.contentView = NSHostingView(
             rootView: QuickNoteWindowView()
@@ -447,10 +454,7 @@ private struct QuickNoteWindowView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            NoteWindowHeader(
-                onClose: { QuickNotePanelController.shared.hide() },
-                allowsBackgroundDrag: true
-            )
+            NoteWindowHeader(onClose: { QuickNotePanelController.shared.hide() })
 
             RichTextFormattingToolbar(state: editorState)
 
