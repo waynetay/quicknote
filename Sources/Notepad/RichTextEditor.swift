@@ -153,6 +153,7 @@ final class RichTextEditorState: ObservableObject {
 
 struct RichTextFormattingToolbar: View {
     @ObservedObject var state: RichTextEditorState
+    var compactSpacing = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -170,8 +171,8 @@ struct RichTextFormattingToolbar: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
+        .padding(.horizontal, compactSpacing ? 14 : 8)
+        .padding(.vertical, compactSpacing ? 0 : 2)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Text formatting")
     }
