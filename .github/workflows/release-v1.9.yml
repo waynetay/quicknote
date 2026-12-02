@@ -1,0 +1,33 @@
+name: Release quicknote v1.9
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.head_commit.message == 'Release quicknote v1.9'
+    runs-on: macos-26
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build macOS app and installer
+        run: bash scripts/build-app.sh
+
+      - name: Package ZIP installer
+        run: |
+          cd dist
+          zip -q -j quicknote-installer.zip quicknote-macOS.dmg
+
+      - name: Publish v1.9
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' \
+            '- Fixed Quick Note dragging across the full area above the editor' \
+            '- Tightened the Notepad toolbar and editor spacing' > release-notes.md
+          gh release create 1.9 dist/quicknote-installer.zip --title "v1.9" --notes-file release-notes.md
