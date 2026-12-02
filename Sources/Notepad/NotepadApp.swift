@@ -372,15 +372,18 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
                     let toolbarHeight: CGFloat = 34
                     let editorTopInset: CGFloat = 12
                     let dragHeight = headerHeight + toolbarHeight + editorTopInset
+                    let isFlipped = contentView.isFlipped
                     let dragRegion = CGRect(
                         x: bounds.minX,
-                        y: max(bounds.minY, bounds.maxY - dragHeight),
+                        y: isFlipped ? bounds.minY : max(bounds.minY, bounds.maxY - dragHeight),
                         width: bounds.width,
                         height: min(dragHeight, bounds.height)
                     )
 
-                    let toolbarBottom = bounds.maxY - headerHeight - toolbarHeight
-                    let buttonY = toolbarBottom + 2
+                    let toolbarTop = isFlipped
+                        ? bounds.minY + headerHeight
+                        : bounds.maxY - headerHeight - toolbarHeight
+                    let buttonY = toolbarTop + 2
                     let formattingButtonRects = (0..<4).map { index in
                         CGRect(
                             x: bounds.minX + 8 + CGFloat(index) * 46,
@@ -391,7 +394,7 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
                     }
                     let closeButtonRect = CGRect(
                         x: bounds.maxX - 44,
-                        y: bounds.maxY - headerHeight,
+                        y: isFlipped ? bounds.minY : bounds.maxY - headerHeight,
                         width: 44,
                         height: headerHeight
                     )
