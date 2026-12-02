@@ -205,7 +205,7 @@ struct MainWindowView: View {
             .padding(.top, 20)
             .padding(.bottom, 14)
 
-            RichTextFormattingToolbar(state: editorState)
+            RichTextFormattingToolbar(state: editorState, compactSpacing: true)
                 .padding(.horizontal, 16)
 
             ZStack {
@@ -220,7 +220,7 @@ struct MainWindowView: View {
                     .accessibilityLabel("notepad")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .modifier(NoteEditorSurface(cornerRadius: 18, topInset: 4))
+            .modifier(NoteEditorSurface(cornerRadius: 18, topInset: 2))
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
@@ -336,53 +336,7 @@ private final class NotepadWindowController: NSObject, NSWindowDelegate {
 }
 
 private final class QuickNotePanel: NSPanel {
-    private var dragStartPoint: NSPoint?
-    private var dragStartOrigin: NSPoint?
-
     override var canBecomeKey: Bool { true }
-
-    override func sendEvent(_ event: NSEvent) {
-        switch event.type {
-        case .leftMouseDown:
-            if let contentView {
-                let point = contentView.convert(event.locationInWindow, from: nil)
-                let bounds = contentView.bounds
-                let headerHeight: CGFloat = 46
-                let dragRegion = CGRect(
-                    x: 0,
-                    y: max(0, bounds.maxY - headerHeight),
-                    width: max(0, bounds.width - 48),
-                    height: min(headerHeight, bounds.height)
-                )
-                if dragRegion.contains(point) {
-                    dragStartPoint = NSEvent.mouseLocation
-                    dragStartOrigin = frame.origin
-                }
-            }
-            super.sendEvent(event)
-
-        case .leftMouseDragged:
-            if let dragStartPoint, let dragStartOrigin {
-                let currentPoint = NSEvent.mouseLocation
-                setFrameOrigin(NSPoint(
-                    x: dragStartOrigin.x + currentPoint.x - dragStartPoint.x,
-                    y: dragStartOrigin.y + currentPoint.y - dragStartPoint.y
-                ))
-                return
-            }
-            super.sendEvent(event)
-
-        case .leftMouseUp:
-            let wasDragging = dragStartPoint != nil
-            dragStartPoint = nil
-            dragStartOrigin = nil
-            if wasDragging { return }
-            super.sendEvent(event)
-
-        default:
-            super.sendEvent(event)
-        }
-    }
 }
 
 private final class QuickNotePanelController: NSObject, NSWindowDelegate {
@@ -400,6 +354,56 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
     }
 
     private var panel: NSPanel?
+    private var dragMonitor: Any?
+    private var dragStartPoint: NSPoint?
+    private var dragStartOrigin: NSPoint?
+
+    private func installDragMonitor(for panel: NSPanel) {
+        guard dragMonitor == nil else { return }
+        dragMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp]) { [weak self, weak panel] event in
+            guard let self, let panel, panel.isVisible, event.window === panel else { return event }
+
+            switch event.type {
+            case .leftMouseDown:
+                if let contentView = panel.contentView {
+                    let point = contentView.convert(event.locationInWindow, from: nil)
+                    let bounds = contentView.bounds
+                    let headerHeight: CGFloat = 46
+                    let dragRegion = CGRect(
+                        x: 0,
+                        y: max(0, bounds.maxY - headerHeight),
+                        width: max(0, bounds.width - 48),
+                        height: min(headerHeight, bounds.height)
+                    )
+                    if dragRegion.contains(point) {
+                        self.dragStartPoint = NSEvent.mouseLocation
+                        self.dragStartOrigin = panel.frame.origin
+                    }
+                }
+                return event
+
+            case .leftMouseDragged:
+                if let startPoint = self.dragStartPoint, let startOrigin = self.dragStartOrigin {
+                    let currentPoint = NSEvent.mouseLocation
+                    panel.setFrameOrigin(NSPoint(
+                        x: startOrigin.x + currentPoint.x - startPoint.x,
+                        y: startOrigin.y + currentPoint.y - startPoint.y
+                    ))
+                    return nil
+                }
+                return event
+
+            case .leftMouseUp:
+                let wasDragging = self.dragStartPoint != nil
+                self.dragStartPoint = nil
+                self.dragStartOrigin = nil
+                return wasDragging ? nil : event
+
+            default:
+                return event
+            }
+        }
+    }
 
     func show() {
         NSApp.activate(ignoringOtherApps: true)
@@ -438,6 +442,7 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
         )
 
         self.panel = panel
+        installDragMonitor(for: panel)
         panel.center()
         panel.makeKeyAndOrderFront(nil)
     }
