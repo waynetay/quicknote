@@ -220,7 +220,7 @@ struct MainWindowView: View {
                     .accessibilityLabel("notepad")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .modifier(NoteEditorSurface(cornerRadius: 18))
+            .modifier(NoteEditorSurface(cornerRadius: 18, topInset: 4))
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
@@ -268,11 +268,14 @@ private struct NoteWindowHeader: View {
 
 private struct NoteEditorSurface: ViewModifier {
     let cornerRadius: CGFloat
+    let topInset: CGFloat
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         content
-            .padding(14)
+            .padding(.horizontal, 14)
+            .padding(.top, topInset)
+            .padding(.bottom, 14)
             .background(AppStyle.panel.opacity(0.8), in: shape)
             .overlay {
                 shape.strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
@@ -470,7 +473,7 @@ private struct QuickNoteWindowView: View {
                     .accessibilityLabel("quicknote text")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .modifier(NoteEditorSurface(cornerRadius: 16))
+            .modifier(NoteEditorSurface(cornerRadius: 16, topInset: 4))
             .padding(12)
         }
         .background(QuickNoteGlassBackground(shape: panelShape))
