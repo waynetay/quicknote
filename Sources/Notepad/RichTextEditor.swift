@@ -171,7 +171,7 @@ struct RichTextFormattingToolbar: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 6)
+        .padding(.vertical, 2)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Text formatting")
     }
@@ -188,15 +188,15 @@ struct RichTextFormattingToolbar: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(isActive ? Color(white: 0.22) : Color.clear)
-                    .frame(width: 29, height: 23)
+                    .frame(width: 35, height: 20)
                 RoundedRectangle(cornerRadius: 6)
                     .stroke(isActive ? Color.gray.opacity(0.48) : Color.gray.opacity(0.24), lineWidth: 0.8)
-                    .frame(width: 29, height: 23)
+                    .frame(width: 35, height: 20)
                 Text(title)
                     .font(italic ? Font.custom("Inter", size: 12).weight(weight).italic() : Font.custom("Inter", size: 12).weight(weight))
                     .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
             }
-            .frame(width: 40, height: 34)
+            .frame(width: 40, height: 30)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
