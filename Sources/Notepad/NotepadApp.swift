@@ -368,14 +368,37 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
                 if let contentView = panel.contentView {
                     let point = contentView.convert(event.locationInWindow, from: nil)
                     let bounds = contentView.bounds
-                    let headerHeight: CGFloat = 46
+                    let headerHeight: CGFloat = 36
+                    let toolbarHeight: CGFloat = 34
+                    let editorTopInset: CGFloat = 12
+                    let dragHeight = headerHeight + toolbarHeight + editorTopInset
                     let dragRegion = CGRect(
-                        x: 0,
-                        y: max(0, bounds.maxY - headerHeight),
-                        width: max(0, bounds.width - 48),
-                        height: min(headerHeight, bounds.height)
+                        x: bounds.minX,
+                        y: max(bounds.minY, bounds.maxY - dragHeight),
+                        width: bounds.width,
+                        height: min(dragHeight, bounds.height)
                     )
-                    if dragRegion.contains(point) {
+
+                    let toolbarBottom = bounds.maxY - headerHeight - toolbarHeight
+                    let buttonY = toolbarBottom + 2
+                    let formattingButtonRects = (0..<4).map { index in
+                        CGRect(
+                            x: bounds.minX + 8 + CGFloat(index) * 46,
+                            y: buttonY,
+                            width: 40,
+                            height: 30
+                        )
+                    }
+                    let closeButtonRect = CGRect(
+                        x: bounds.maxX - 44,
+                        y: bounds.maxY - headerHeight,
+                        width: 44,
+                        height: headerHeight
+                    )
+                    let isFormattingButton = formattingButtonRects.contains { $0.contains(point) }
+                    let isCloseButton = closeButtonRect.contains(point)
+
+                    if dragRegion.contains(point), !isFormattingButton, !isCloseButton {
                         self.dragStartPoint = NSEvent.mouseLocation
                         self.dragStartOrigin = panel.frame.origin
                     }
