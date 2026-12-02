@@ -358,10 +358,10 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
     private var dragStartPoint: NSPoint?
     private var dragStartOrigin: NSPoint?
 
-    private func installDragMonitor(for panel: NSPanel) {
+    private func installDragMonitor() {
         guard dragMonitor == nil else { return }
-        dragMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp]) { [weak self, weak panel] event in
-            guard let self, let panel, panel.isVisible, event.window === panel else { return event }
+        dragMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp]) { [weak self] event in
+            guard let self, let panel = self.panel, panel.isVisible, event.window === panel else { return event }
 
             switch event.type {
             case .leftMouseDown:
@@ -442,7 +442,7 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
         )
 
         self.panel = panel
-        installDragMonitor(for: panel)
+        installDragMonitor()
         panel.center()
         panel.makeKeyAndOrderFront(nil)
     }
