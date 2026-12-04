@@ -209,10 +209,11 @@ struct RichTextFormattingToolbar: View {
 
 private enum QuicknoteTypography {
     static func font(size: CGFloat) -> NSFont {
-        NSFont(name: "Inter", size: size) ?? NSFont.systemFont(ofSize: size)
+        NSFontManager.shared.font(withFamily: "Inter", traits: [], weight: 5, size: size)
+            ?? NSFont.systemFont(ofSize: size, weight: .regular)
     }
 
-    static let textColor = NSColor(calibratedWhite: 0.87, alpha: 1)
+    static let textColor = NSColor(calibratedWhite: 0.90, alpha: 1)
 }
 
 private final class QuicknoteTextView: NSTextView {
