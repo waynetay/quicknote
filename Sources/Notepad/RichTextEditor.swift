@@ -197,7 +197,7 @@ struct RichTextFormattingToolbar: View {
                     .font(italic ? Font.custom("Inter", size: 12).weight(weight).italic() : Font.custom("Inter", size: 12).weight(weight))
                     .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
             }
-            .frame(width: 40, height: 30)
+            .frame(width: 46, height: 36)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -329,7 +329,7 @@ struct RichTextEditor: NSViewRepresentable {
         textView.drawsBackground = false
         textView.font = QuicknoteTypography.font(size: 14)
         textView.textColor = QuicknoteTypography.textColor
-        textView.insertionPointColor = NSColor(red: 0.482, green: 0.286, blue: 1, alpha: 1)
+        textView.insertionPointColor = NSColor(red: 57.0 / 255.0, green: 131.0 / 255.0, blue: 244.0 / 255.0, alpha: 1)
         textView.textContainerInset = NSSize(width: 0, height: 0)
         textView.minSize = NSSize(width: 0, height: 0)
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
