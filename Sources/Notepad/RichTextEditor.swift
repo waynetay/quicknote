@@ -235,11 +235,11 @@ struct RichTextFormattingToolbar: View {
             formatButton("I", name: "Italic", isActive: state.isItalicActive, italic: true) {
                 state.toggleFontTrait(.italicFontMask)
             }
-            formatButton("•", name: "Bullet list", isActive: state.isBulletListActive) {
-                state.toggleBulletList()
-            }
             formatButton("U̲", name: "Underline", isActive: state.isUnderlineActive) {
                 state.toggleUnderline()
+            }
+            formatButton("", name: "Bullet list", isActive: state.isBulletListActive, systemImage: "list.bullet") {
+                state.toggleBulletList()
             }
             Spacer(minLength: 0)
         }
@@ -255,6 +255,7 @@ struct RichTextFormattingToolbar: View {
         isActive: Bool,
         weight: Font.Weight = .medium,
         italic: Bool = false,
+        systemImage: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -265,9 +266,15 @@ struct RichTextFormattingToolbar: View {
                 RoundedRectangle(cornerRadius: 6)
                     .stroke(isActive ? Color.gray.opacity(0.48) : Color.gray.opacity(0.24), lineWidth: 0.8)
                     .frame(width: 35, height: 20)
-                Text(title)
-                    .font(italic ? Font.custom("Inter", size: 12).weight(weight).italic() : Font.custom("Inter", size: 12).weight(weight))
-                    .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
+                if let systemImage {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
+                } else {
+                    Text(title)
+                        .font(italic ? Font.custom("Inter", size: 12).weight(weight).italic() : Font.custom("Inter", size: 12).weight(weight))
+                        .foregroundStyle(isActive ? Color.white.opacity(0.92) : Color.white.opacity(0.66))
+                }
             }
             .frame(width: 46, height: 36)
             .contentShape(Rectangle())
@@ -296,6 +303,45 @@ private final class QuicknoteTextView: NSTextView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         super.mouseDown(with: event)
+    }
+
+    override func insertNewline(_ sender: Any?) {
+        let source = string as NSString
+        let selection = selectedRange()
+        let cursor = min(selection.location, source.length)
+        var paragraphStart = 0
+        var paragraphEnd = 0
+        var contentsEnd = 0
+        source.getParagraphStart(
+            &paragraphStart,
+            end: &paragraphEnd,
+            contentsEnd: &contentsEnd,
+            for: NSRange(location: cursor, length: 0)
+        )
+        let contents = source.substring(
+            with: NSRange(location: paragraphStart, length: max(0, contentsEnd - paragraphStart))
+        )
+        guard contents.hasPrefix("• ") else {
+            super.insertNewline(sender)
+            return
+        }
+
+        let itemText = String(contents.dropFirst(2)).trimmingCharacters(in: .whitespacesAndNewlines)
+        if itemText.isEmpty && selection.length == 0 {
+            textStorage?.deleteCharacters(in: NSRange(location: paragraphStart, length: 2))
+            let adjustedLocation = selection.location >= paragraphStart + 2
+                ? selection.location - 2
+                : paragraphStart
+            setSelectedRange(NSRange(location: adjustedLocation, length: 0))
+            super.insertNewline(sender)
+            return
+        }
+
+        super.insertNewline(sender)
+        insertText(
+            NSAttributedString(string: "• ", attributes: typingAttributes),
+            replacementRange: selectedRange()
+        )
     }
 
     override func paste(_ sender: Any?) {
