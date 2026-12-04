@@ -213,7 +213,7 @@ private enum QuicknoteTypography {
             ?? NSFont.systemFont(ofSize: size, weight: .regular)
     }
 
-    static let textColor = NSColor(calibratedWhite: 0.90, alpha: 1)
+    static let textColor = NSColor(calibratedRed: 193.0 / 255.0, green: 193.0 / 255.0, blue: 202.0 / 255.0, alpha: 1)
 }
 
 private final class QuicknoteTextView: NSTextView {
@@ -275,7 +275,7 @@ private final class QuicknoteTextView: NSTextView {
         source.enumerateAttributes(in: range) { attributes, range, _ in
             let sourceFont = attributes[.font] as? NSFont
             let traits = sourceFont.map { NSFontManager.shared.traits(of: $0) } ?? []
-            var font = QuicknoteTypography.font(size: 16)
+            var font = QuicknoteTypography.font(size: 14)
             if traits.contains(.boldFontMask) {
                 font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask)
             }
@@ -327,7 +327,7 @@ struct RichTextEditor: NSViewRepresentable {
         textView.importsGraphics = false
         textView.usesFontPanel = false
         textView.drawsBackground = false
-        textView.font = QuicknoteTypography.font(size: 15)
+        textView.font = QuicknoteTypography.font(size: 14)
         textView.textColor = QuicknoteTypography.textColor
         textView.insertionPointColor = NSColor(red: 0.482, green: 0.286, blue: 1, alpha: 1)
         textView.textContainerInset = NSSize(width: 0, height: 0)
