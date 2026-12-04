@@ -30,8 +30,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           - Fixed Quick Note dragging across the full area above the editor
           - Tightened the Notepad toolbar and editor spacing
-          - Set the default text to 14 pt regular Inter in the screenshot-matched gray
-          - Matched the app surfaces and toolbar accents to neutral gray
+          - Set the default text to 14 pt regular Inter and matched the text and surfaces to neutral gray
           EOF
           gh release upload 1.9 dist/quicknote-installer.zip --clobber
           gh release edit 1.9 --title "v1.9" --notes-file release-notes.md
