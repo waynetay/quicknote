@@ -18,7 +18,7 @@ Download the **v2.0 installer ZIP** from the [GitHub Releases page](https://gith
 
 ## Features
 
-- **Text formatting:** bold, italic, bullet lists, and underline in both Notepad and the floating Quick Note. Active styles use a quiet charcoal highlight; the slim controls have roomier click targets for easier use. The list control adds or removes bullets for the current paragraph or selected paragraphs.
+- **Text formatting:** bold, italic, bullet lists, and underline in both Notepad and the floating Quick Note. Active styles use a quiet charcoal highlight; the slim controls have roomier click targets for easier use. The list control adds or removes bullets for the current paragraph or selected paragraphs. Enter continues a list; Enter on an empty bullet ends it.
 - **Paste without imported styling:** regular paste preserves text emphasis while standardizing font and color; use **⌘⇧V** to paste plain text.
 
 - **Notepad:** a spacious writing area with a simple "Start writing" placeholder. It can stay above other apps and appear in full-screen Spaces.
