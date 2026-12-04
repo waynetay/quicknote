@@ -213,7 +213,7 @@ private enum QuicknoteTypography {
             ?? NSFont.systemFont(ofSize: size, weight: .regular)
     }
 
-    static let textColor = NSColor(calibratedRed: 193.0 / 255.0, green: 193.0 / 255.0, blue: 202.0 / 255.0, alpha: 1)
+    static let textColor = NSColor(calibratedRed: 200.0 / 255.0, green: 199.0 / 255.0, blue: 208.0 / 255.0, alpha: 1)
 }
 
 private final class QuicknoteTextView: NSTextView {
