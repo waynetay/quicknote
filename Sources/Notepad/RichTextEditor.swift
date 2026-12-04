@@ -451,7 +451,7 @@ struct RichTextEditor: NSViewRepresentable {
         } else {
             textView.string = text
             textView.typingAttributes = [
-                .font: QuicknoteTypography.font(size: 16),
+                .font: QuicknoteTypography.font(size: defaultFontSize),
                 .foregroundColor: QuicknoteTypography.textColor
             ]
         }
