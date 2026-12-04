@@ -166,9 +166,9 @@ private struct QuicknoteMenuView: View {
 }
 
 private enum AppStyle {
-    static let accent = Color(red: 0.482, green: 0.286, blue: 1.0)
-    static let background = Color(red: 0.035, green: 0.035, blue: 0.04)
-    static let panel = Color(red: 0.075, green: 0.075, blue: 0.08)
+    static let accent = Color(red: 193.0 / 255.0, green: 193.0 / 255.0, blue: 202.0 / 255.0)
+    static let background = Color(red: 23.0 / 255.0, green: 23.0 / 255.0, blue: 26.0 / 255.0)
+    static let panel = Color(red: 32.0 / 255.0, green: 32.0 / 255.0, blue: 35.0 / 255.0)
     static let muted = Color.white.opacity(0.48)
 }
 
@@ -211,7 +211,7 @@ struct MainWindowView: View {
             ZStack {
                 if fullPadText.isEmpty {
                     Text("Start writing")
-                        .font(.system(size: 15))
+                        .font(.system(size: 13))
                         .foregroundStyle(AppStyle.muted.opacity(0.72))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                         .allowsHitTesting(false)
@@ -220,7 +220,7 @@ struct MainWindowView: View {
                     .accessibilityLabel("notepad")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .modifier(NoteEditorSurface(cornerRadius: 18, topInset: 2))
+            .modifier(NoteEditorSurface(cornerRadius: 18, topInset: 8))
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
@@ -495,7 +495,7 @@ private struct QuickNoteWindowView: View {
             ZStack {
                 if quickNoteText.isEmpty {
                     Text("Start writing")
-                        .font(.system(size: 15))
+                        .font(.system(size: 13))
                         .foregroundStyle(AppStyle.muted.opacity(0.72))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                         .allowsHitTesting(false)
@@ -504,7 +504,7 @@ private struct QuickNoteWindowView: View {
                     .accessibilityLabel("quicknote text")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .modifier(NoteEditorSurface(cornerRadius: 16, topInset: 4))
+            .modifier(NoteEditorSurface(cornerRadius: 16, topInset: 8))
             .padding(12)
         }
         .background(QuickNoteGlassBackground(shape: panelShape))
