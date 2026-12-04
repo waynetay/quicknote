@@ -34,11 +34,12 @@ jobs:
 
           ## What’s new
 
-          - **Two comfortable text sizes:** quicknote uses regular Inter at 12 pt for quick captures and 14 pt in the full Notepad, so short notes stay compact while longer writing gets more room.
+          - **Two comfortable text sizes:** quicknote uses regular Inter at 14 pt for quick captures and 16 pt in the full Notepad, so short notes stay compact while longer writing gets more room.
           - **Soft gray note text:** the editor text uses `#C8C7D0` over the neutral charcoal interface for a quieter, easier-to-read page.
-          - **A clear typing position:** the insertion caret is now blue `#3983F4`, making it easier to track where the next word will appear.
+          - **A clear typing position:** the insertion caret is blue `#3983F4`, making it easier to track where the next word will appear.
           - **The purple identity is back:** the familiar purple icon accent returns against the refined charcoal surfaces.
-          - **A practical formatting toolbar:** keep bold, italic, and underline close at hand, and use the new list button to add or remove a bullet on the current paragraph or selected paragraphs.
+          - **A practical formatting toolbar:** bold, italic, and underline sit beside a bullet-list control with the familiar three-dot-and-lines symbol.
+          - **Lists that keep going:** toggle bullets for the current paragraph or selected paragraphs. Press Enter to start the next bullet; press Enter again on an empty bullet to end the list.
           - **Roomier button targets:** the controls keep their slim appearance while offering a larger, more forgiving area to click.
           - **Two ways to write:** toggle the floating quicknote with `⌥Q`, or open the spacious Notepad with `⇧⌥Q`.
           - **Move quicknote where you need it:** drag the floating note by its header and keep either writing window above other apps, including full-screen Spaces.
