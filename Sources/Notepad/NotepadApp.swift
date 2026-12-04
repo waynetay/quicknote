@@ -216,7 +216,7 @@ struct MainWindowView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                         .allowsHitTesting(false)
                 }
-                RichTextEditor(text: $fullPadText, richTextData: $fullPadRTF, state: editorState)
+                RichTextEditor(text: $fullPadText, richTextData: $fullPadRTF, state: editorState, defaultFontSize: 14)
                     .accessibilityLabel("notepad")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -500,7 +500,7 @@ private struct QuickNoteWindowView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                         .allowsHitTesting(false)
                 }
-                RichTextEditor(text: $quickNoteText, richTextData: $quickNoteRTF, state: editorState)
+                RichTextEditor(text: $quickNoteText, richTextData: $quickNoteRTF, state: editorState, defaultFontSize: 12)
                     .accessibilityLabel("quicknote text")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
