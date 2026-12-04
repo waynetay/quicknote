@@ -1,0 +1,35 @@
+name: Refresh quicknote v1.9 installer
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.event.head_commit.message == 'Refresh quicknote v1.9 installer'
+    runs-on: macos-26
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build macOS app and installer
+        run: bash scripts/build-app.sh
+
+      - name: Package ZIP installer
+        run: |
+          cd dist
+          zip -q -j quicknote-installer.zip quicknote-macOS.dmg
+
+      - name: Replace v1.9 installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' \
+            '- Fixed Quick Note dragging across the full area above the editor' \
+            '- Tightened the Notepad toolbar and editor spacing' \
+            '- Set note text in regular Inter with a lighter gray color' > release-notes.md
+          gh release upload 1.9 dist/quicknote-installer.zip --clobber
+          gh release edit 1.9 --title "v1.9" --notes-file release-notes.md
