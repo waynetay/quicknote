@@ -23,7 +23,7 @@ Download the **v1.9 installer ZIP** from the [GitHub Releases page](https://gith
 
 - **Notepad:** a spacious writing area with a simple "Start writing" placeholder. It can stay above other apps and appear in full-screen Spaces.
 - **Floating Quick Note:** a compact window with a draggable header that can appear above other apps, including in full-screen Spaces. The strip above the editor is draggable, except for the formatting and close buttons. Toggle it with ⌥Q.
-- **Writing-first interface:** a charcoal canvas, regular-weight Inter, and softer gray text keep the focus on the note.
+- **Writing-first interface:** a charcoal canvas, regular-weight Inter, and light gray text keep the focus on the note.
 - **Quick Note:** press **Option–Q** to open a focused floating note over other apps, including full-screen Spaces.
 - **Notepad:** press **Shift–Option–Q** or choose Notepad from the menu bar.
 - **Menu bar app:** quicknote stays available in the menu bar without keeping the Notepad window open. Use **Open at Login** to start it automatically.
