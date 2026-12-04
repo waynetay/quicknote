@@ -7,6 +7,7 @@ final class RichTextEditorState: ObservableObject {
     @Published private(set) var isBoldActive = false
     @Published private(set) var isItalicActive = false
     @Published private(set) var isStrikethroughActive = false
+    @Published private(set) var isBulletListActive = false
     @Published private(set) var isUnderlineActive = false
     weak var textView: NSTextView?
     var persistChanges: (() -> Void)?
@@ -17,6 +18,7 @@ final class RichTextEditorState: ObservableObject {
         isBoldActive = selectionHasFontTrait(.boldFontMask, range: range, in: textView)
         isItalicActive = selectionHasFontTrait(.italicFontMask, range: range, in: textView)
         isStrikethroughActive = selectionHasStyle(.strikethroughStyle, range: range, in: textView)
+        isBulletListActive = paragraphRanges(for: range, in: textView).allSatisfy { hasBulletMarker(in: $0, text: textView.string as NSString) }
         isUnderlineActive = selectionHasStyle(.underlineStyle, range: range, in: textView)
     }
 
@@ -101,6 +103,76 @@ final class RichTextEditorState: ObservableObject {
         refocus(textView)
     }
 
+    func toggleBulletList() {
+        guard let textView, let storage = textView.textStorage else { return }
+        let source = textView.string as NSString
+        let selection = textView.selectedRange()
+        let ranges = paragraphRanges(for: selection, in: textView)
+        guard !ranges.isEmpty else { return }
+
+        let removeMarkers = ranges.allSatisfy { hasBulletMarker(in: $0, text: source) }
+        var changes: [(location: Int, delta: Int)] = []
+
+        storage.beginEditing()
+        for paragraph in ranges.reversed() {
+            let hasMarker = hasBulletMarker(in: paragraph, text: source)
+            if removeMarkers && hasMarker {
+                storage.deleteCharacters(in: NSRange(location: paragraph.location, length: 2))
+                changes.append((paragraph.location, -2))
+            } else if !removeMarkers && !hasMarker {
+                let attributes = paragraph.location < storage.length
+                    ? storage.attributes(at: paragraph.location, effectiveRange: nil)
+                    : textView.typingAttributes
+                storage.insert(NSAttributedString(string: "• ", attributes: attributes), at: paragraph.location)
+                changes.append((paragraph.location, 2))
+            }
+        }
+        storage.endEditing()
+
+        let oldEnd = NSMaxRange(selection)
+        if selection.length == 0 {
+            let shift = changes.filter { $0.location <= selection.location }.reduce(0) { $0 + $1.delta }
+            textView.setSelectedRange(NSRange(location: max(0, selection.location + shift), length: 0))
+        } else {
+            let startShift = changes.filter { $0.location < selection.location }.reduce(0) { $0 + $1.delta }
+            let endShift = changes.filter { $0.location < oldEnd }.reduce(0) { $0 + $1.delta }
+            let newLocation = max(0, selection.location + startShift)
+            let newEnd = max(newLocation, oldEnd + endShift)
+            textView.setSelectedRange(NSRange(location: newLocation, length: newEnd - newLocation))
+        }
+
+        persistChanges?()
+        refreshActiveStyles()
+        refocus(textView)
+    }
+
+    private func paragraphRanges(for selection: NSRange, in textView: NSTextView) -> [NSRange] {
+        let source = textView.string as NSString
+        if source.length == 0 { return [NSRange(location: 0, length: 0)] }
+
+        var cursor = min(selection.location, source.length)
+        if selection.length > 0 && cursor == source.length { cursor = max(0, cursor - 1) }
+        var start = 0
+        var end = 0
+        var contentsEnd = 0
+        source.getParagraphStart(&start, end: &end, contentsEnd: &contentsEnd, for: NSRange(location: cursor, length: 0))
+        var ranges = [NSRange(location: start, length: end - start)]
+
+        let selectionEnd = min(NSMaxRange(selection), source.length)
+        while selection.length > 0 && end < selectionEnd {
+            let next = end
+            source.getParagraphStart(&start, end: &end, contentsEnd: &contentsEnd, for: NSRange(location: next, length: 0))
+            if end <= next { break }
+            ranges.append(NSRange(location: start, length: end - start))
+        }
+        return ranges
+    }
+
+    private func hasBulletMarker(in paragraph: NSRange, text: NSString) -> Bool {
+        guard paragraph.length >= 2 else { return false }
+        return text.substring(with: NSRange(location: paragraph.location, length: 2)) == "• "
+    }
+
     func toggleUnderline() {
         toggleStyle(.underlineStyle)
     }
@@ -163,8 +235,8 @@ struct RichTextFormattingToolbar: View {
             formatButton("I", name: "Italic", isActive: state.isItalicActive, italic: true) {
                 state.toggleFontTrait(.italicFontMask)
             }
-            formatButton("S̶", name: "Strikethrough", isActive: state.isStrikethroughActive) {
-                state.toggleStrikethrough()
+            formatButton("•", name: "Bullet list", isActive: state.isBulletListActive) {
+                state.toggleBulletList()
             }
             formatButton("U̲", name: "Underline", isActive: state.isUnderlineActive) {
                 state.toggleUnderline()
@@ -217,6 +289,8 @@ private enum QuicknoteTypography {
 }
 
 private final class QuicknoteTextView: NSTextView {
+    var defaultFontSize: CGFloat = 14
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
@@ -275,7 +349,7 @@ private final class QuicknoteTextView: NSTextView {
         source.enumerateAttributes(in: range) { attributes, range, _ in
             let sourceFont = attributes[.font] as? NSFont
             let traits = sourceFont.map { NSFontManager.shared.traits(of: $0) } ?? []
-            var font = QuicknoteTypography.font(size: 14)
+            var font = QuicknoteTypography.font(size: defaultFontSize)
             if traits.contains(.boldFontMask) {
                 font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask)
             }
@@ -303,6 +377,7 @@ struct RichTextEditor: NSViewRepresentable {
     @Binding var text: String
     @Binding var richTextData: Data
     let state: RichTextEditorState
+    let defaultFontSize: CGFloat
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -318,6 +393,7 @@ struct RichTextEditor: NSViewRepresentable {
 
         let textView = QuicknoteTextView(frame: .zero)
         scrollView.documentView = textView
+        textView.defaultFontSize = defaultFontSize
         textView.delegate = context.coordinator
         textView.isEditable = true
         textView.isSelectable = true
@@ -327,7 +403,7 @@ struct RichTextEditor: NSViewRepresentable {
         textView.importsGraphics = false
         textView.usesFontPanel = false
         textView.drawsBackground = false
-        textView.font = QuicknoteTypography.font(size: 14)
+        textView.font = QuicknoteTypography.font(size: defaultFontSize)
         textView.textColor = QuicknoteTypography.textColor
         textView.insertionPointColor = NSColor(red: 57.0 / 255.0, green: 131.0 / 255.0, blue: 244.0 / 255.0, alpha: 1)
         textView.textContainerInset = NSSize(width: 0, height: 0)
@@ -338,7 +414,7 @@ struct RichTextEditor: NSViewRepresentable {
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
         textView.typingAttributes = [
-            .font: QuicknoteTypography.font(size: 16),
+            .font: QuicknoteTypography.font(size: defaultFontSize),
             .foregroundColor: QuicknoteTypography.textColor
         ]
 
