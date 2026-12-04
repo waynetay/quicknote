@@ -1,0 +1,49 @@
+name: Publish quicknote v2.0
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.head_commit.message == 'Publish quicknote v2.0'
+    runs-on: macos-26
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build macOS app and installer
+        run: bash scripts/build-app.sh
+
+      - name: Package ZIP installer
+        run: |
+          cd dist
+          zip -q -j quicknote-installer.zip quicknote-macOS.dmg
+
+      - name: Publish v2.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          # quicknote v2.0
+
+          A refreshed writing space for quick ideas and longer notes. This release brings a calmer gray interface, clearer text, and more dependable formatting controls while keeping quicknote's two-window workflow intact.
+
+          ## What’s new
+
+          - **Refined note appearance:** regular-weight Inter at 14 pt, rendered in soft gray `#C8C7D0` for a quieter, easier-to-read page.
+          - **Cool blue typing caret:** the insertion point now uses `#3983F4`, making the active writing position easier to spot.
+          - **Purple app identity:** restored the familiar purple icon and accent color against neutral charcoal surfaces.
+          - **More reliable formatting controls:** bold, italic, strikethrough, and underline have larger click targets while keeping their slim, understated appearance.
+          - **Two ways to write:** keep using the floating quicknote with `⌥Q`, or open the spacious Notepad with `⇧⌥Q`.
+          - **Drag and stay above:** move the floating note from its header, and keep either writing window above other apps and available in full-screen Spaces.
+          - **Local autosave:** separate notes and formatting are saved on your Mac, with no account or cloud sync required.
+
+          ## Install
+
+          Download the ZIP, extract `quicknote-macOS.dmg`, open it, and drag `quicknote.app` to Applications. Requires macOS 13 Ventura or later.
+          EOF
+          gh release create 2.0 dist/quicknote-installer.zip --title "v2.0" --notes-file release-notes.md --target main
