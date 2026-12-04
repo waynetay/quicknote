@@ -166,7 +166,7 @@ private struct QuicknoteMenuView: View {
 }
 
 private enum AppStyle {
-    static let accent = Color(red: 193.0 / 255.0, green: 193.0 / 255.0, blue: 202.0 / 255.0)
+    static let accent = Color(red: 0.482, green: 0.286, blue: 1.0)
     static let background = Color(red: 23.0 / 255.0, green: 23.0 / 255.0, blue: 26.0 / 255.0)
     static let panel = Color(red: 32.0 / 255.0, green: 32.0 / 255.0, blue: 35.0 / 255.0)
     static let muted = Color.white.opacity(0.48)
