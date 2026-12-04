@@ -12,8 +12,10 @@ jobs:
     if: github.event.head_commit.message == 'Refresh quicknote v1.9 installer'
     runs-on: macos-26
     steps:
-      - name: Check out source
+      - name: Check out v1.9 source
         uses: actions/checkout@v4
+        with:
+          ref: 1.9
 
       - name: Build macOS app and installer
         run: bash scripts/build-app.sh
@@ -23,14 +25,14 @@ jobs:
           cd dist
           zip -q -j quicknote-installer.zip quicknote-macOS.dmg
 
-      - name: Replace v1.9 installer
+      - name: Restore original v1.9 release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > release-notes.md <<'EOF'
           - Fixed Quick Note dragging across the full area above the editor
           - Tightened the Notepad toolbar and editor spacing
-          - Set the default text to 14 pt regular Inter and matched the text and surfaces to neutral gray
+          - Set note text in regular Inter with a lighter gray color
           EOF
           gh release upload 1.9 dist/quicknote-installer.zip --clobber
           gh release edit 1.9 --title "v1.9" --notes-file release-notes.md
