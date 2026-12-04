@@ -1,4 +1,4 @@
-name: Publish quicknote v2.0
+name: Refresh quicknote v2.0 release
 
 on:
   push:
@@ -23,27 +23,30 @@ jobs:
           cd dist
           zip -q -j quicknote-installer.zip quicknote-macOS.dmg
 
-      - name: Publish v2.0
+      - name: Refresh v2.0 release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > release-notes.md <<'EOF'
           # quicknote v2.0
 
-          A refreshed writing space for quick ideas and longer notes. This release brings a calmer gray interface, clearer text, and more dependable formatting controls while keeping quicknote's two-window workflow intact.
+          A refreshed writing space for quick ideas and longer notes. This release brings a calmer gray interface, clearer type, a more useful formatting toolbar, and more dependable controls while keeping quicknote's two-window workflow intact.
 
           ## What’s new
 
-          - **Refined note appearance:** regular-weight Inter at 14 pt, rendered in soft gray `#C8C7D0` for a quieter, easier-to-read page.
-          - **Cool blue typing caret:** the insertion point now uses `#3983F4`, making the active writing position easier to spot.
-          - **Purple app identity:** restored the familiar purple icon and accent color against neutral charcoal surfaces.
-          - **More reliable formatting controls:** bold, italic, strikethrough, and underline have larger click targets while keeping their slim, understated appearance.
-          - **Two ways to write:** keep using the floating quicknote with `⌥Q`, or open the spacious Notepad with `⇧⌥Q`.
-          - **Drag and stay above:** move the floating note from its header, and keep either writing window above other apps and available in full-screen Spaces.
-          - **Local autosave:** separate notes and formatting are saved on your Mac, with no account or cloud sync required.
+          - **Two comfortable text sizes:** quicknote uses regular Inter at 12 pt for quick captures and 14 pt in the full Notepad, so short notes stay compact while longer writing gets more room.
+          - **Soft gray note text:** the editor text uses `#C8C7D0` over the neutral charcoal interface for a quieter, easier-to-read page.
+          - **A clear typing position:** the insertion caret is now blue `#3983F4`, making it easier to track where the next word will appear.
+          - **The purple identity is back:** the familiar purple icon accent returns against the refined charcoal surfaces.
+          - **A practical formatting toolbar:** keep bold, italic, and underline close at hand, and use the new list button to add or remove a bullet on the current paragraph or selected paragraphs.
+          - **Roomier button targets:** the controls keep their slim appearance while offering a larger, more forgiving area to click.
+          - **Two ways to write:** toggle the floating quicknote with `⌥Q`, or open the spacious Notepad with `⇧⌥Q`.
+          - **Move quicknote where you need it:** drag the floating note by its header and keep either writing window above other apps, including full-screen Spaces.
+          - **Autosaved, private notes:** quicknote stores each note and its formatting separately on your Mac, with no account or cloud sync required.
 
           ## Install
 
           Download the ZIP, extract `quicknote-macOS.dmg`, open it, and drag `quicknote.app` to Applications. Requires macOS 13 Ventura or later.
           EOF
-          gh release create 2.0 dist/quicknote-installer.zip --title "v2.0" --notes-file release-notes.md --target main
+          gh release upload 2.0 dist/quicknote-installer.zip --clobber
+          gh release edit 2.0 --title "v2.0" --notes-file release-notes.md
