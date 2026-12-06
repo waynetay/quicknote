@@ -368,9 +368,9 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
                 if let contentView = panel.contentView {
                     let point = contentView.convert(event.locationInWindow, from: nil)
                     let bounds = contentView.bounds
-                    let headerHeight: CGFloat = 36
-                    let toolbarHeight: CGFloat = 34
-                    let editorTopInset: CGFloat = 12
+                    let headerHeight: CGFloat = 48
+                    let toolbarHeight: CGFloat = 40
+                    let editorTopInset: CGFloat = 20
                     let dragHeight = headerHeight + toolbarHeight + editorTopInset
                     let isFlipped = contentView.isFlipped
                     let dragRegion = CGRect(
@@ -383,25 +383,22 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
                     let toolbarTop = isFlipped
                         ? bounds.minY + headerHeight
                         : bounds.maxY - headerHeight - toolbarHeight
-                    let buttonY = toolbarTop + 2
-                    let formattingButtonRects = (0..<4).map { index in
-                        CGRect(
-                            x: bounds.minX + 8 + CGFloat(index) * 46,
-                            y: buttonY,
-                            width: 40,
-                            height: 30
-                        )
-                    }
+                    let toolbarRect = CGRect(
+                        x: bounds.minX,
+                        y: toolbarTop,
+                        width: bounds.width,
+                        height: toolbarHeight
+                    )
                     let closeButtonRect = CGRect(
                         x: bounds.maxX - 44,
                         y: isFlipped ? bounds.minY : bounds.maxY - headerHeight,
                         width: 44,
                         height: headerHeight
                     )
-                    let isFormattingButton = formattingButtonRects.contains { $0.contains(point) }
+                    let isToolbarArea = toolbarRect.contains(point)
                     let isCloseButton = closeButtonRect.contains(point)
 
-                    if dragRegion.contains(point), !isFormattingButton, !isCloseButton {
+                    if dragRegion.contains(point), !isToolbarArea, !isCloseButton {
                         self.dragStartPoint = NSEvent.mouseLocation
                         self.dragStartOrigin = panel.frame.origin
                     }
@@ -440,7 +437,7 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
         }
 
         let panel = QuickNotePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 336, height: 376),
+            contentRect: NSRect(x: 0, y: 0, width: 336, height: 400),
             styleMask: [.borderless, .resizable, .utilityWindow],
             backing: .buffered,
             defer: false
@@ -462,7 +459,7 @@ private final class QuickNotePanelController: NSObject, NSWindowDelegate {
             rootView: QuickNoteWindowView()
                 .frame(
                     minWidth: 280, idealWidth: 320, maxWidth: 520,
-                    minHeight: 240, idealHeight: 360, maxHeight: 700
+                    minHeight: 240, idealHeight: 384, maxHeight: 700
                 )
                 .preferredColorScheme(.dark)
         )
