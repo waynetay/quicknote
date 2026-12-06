@@ -40,7 +40,8 @@ jobs:
           - **The purple identity is back:** the familiar purple icon accent returns against the refined charcoal surfaces.
           - **A practical formatting toolbar:** bold, italic, and underline sit beside a bullet-list control with the familiar three-dot-and-lines symbol.
           - **Lists that keep going:** toggle bullets for the current paragraph or selected paragraphs. Press Enter to start the next bullet; press Enter again on an empty bullet to end the list.
-          - **Roomier button targets:** the controls keep their slim appearance while offering a larger, more forgiving area to click.
+          - **More reliable Quick Note controls:** its toolbar is excluded from the window-drag gesture, so clicks reach the formatting buttons consistently.
+          - **A little more writing room:** the floating Quick Note editor is slightly taller, with more space for the note.
           - **Two ways to write:** toggle the floating quicknote with `⌥Q`, or open the spacious Notepad with `⇧⌥Q`.
           - **Move quicknote where you need it:** drag the floating note by its header and keep either writing window above other apps, including full-screen Spaces.
           - **Autosaved, private notes:** quicknote stores each note and its formatting separately on your Mac, with no account or cloud sync required.
